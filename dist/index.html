@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Find out which engineering career path fits your interests. Compare individual contributor, management, and architect roles in 21 statements.">
+  <title>Career Path Selection Quiz</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #242526;
+      --muted: #60656c;
+      --line: #e4e6e9;
+      --blue: #1662d4;
+      --tint: #f0f6ff;
+      --choice-width: 5.75rem;
+      font: 100%/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      color: var(--ink);
+      background: white;
+      -webkit-font-smoothing: antialiased;
+    }
+    * { box-sizing: border-box }
+    body, h1, h2, p { margin: 0 }
+    [hidden] { display: none !important }
+    main {
+      width: min(49rem, 100% - 3rem);
+      margin: clamp(2.5rem, 8vh, 6rem) auto 2.5rem;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.8rem;
+    }
+    h1 {
+      font-size: clamp(2rem, 5vw, 2.6rem);
+      font-weight: 780;
+      letter-spacing: -.038em;
+      line-height: 1.14;
+      text-wrap: balance;
+    }
+    .lead { font-size: 1.125rem; color: var(--muted); margin-top: .75rem }
+    .signpost { width: 23%; flex: none; height: auto }
+    button, summary, label { cursor: pointer; -webkit-tap-highlight-color: transparent }
+    button, input { margin: 0; font: inherit }
+    button {
+      border: 0;
+      border-radius: .55rem;
+      padding: .7rem 1.25rem;
+      font-weight: 600;
+      color: white;
+      background: var(--blue);
+      transition: background .12s;
+    }
+    button:hover { background: #0e4faa }
+    button:active { background: #0f4288 }
+    button:focus-visible, summary:focus-visible, input:focus-visible {
+      outline: 3px solid #4686ec;
+      outline-offset: 3px;
+    }
+    .secondary {
+      color: #393d42;
+      background: #fff;
+      box-shadow: inset 0 0 0 1px #d5d9de;
+    }
+    .secondary:hover { background: #f4f6f9 }
+    .matrix, .scores { border: 1px solid #dfe2e6; border-radius: .8rem; overflow: hidden }
+    .head, .row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) var(--choice-width);
+      align-items: center;
+    }
+    .head {
+      background: #f7f8f9;
+      font-size: .9375rem;
+      font-weight: 600;
+      color: #4a5058;
+    }
+    .head > span:first-child, .row > span:first-child { padding: .78rem 1.15rem }
+    .head > span:last-child, .choice {
+      display: grid;
+      place-items: center;
+      align-self: stretch;
+      border-left: 1px solid var(--line);
+    }
+    .row {
+      border-top: 1px solid var(--line);
+      line-height: 1.44;
+      transition: background-color .12s;
+      scroll-margin-block: 4rem 7rem;
+    }
+    .choice input {
+      appearance: none;
+      background: white;
+      width: 1.375rem;
+      height: 1.375rem;
+      border: 1.5px solid #b8bfc8;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+    .choice input:checked {
+      background: var(--blue) center/100% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5 10 3.2 3.2 6.8-7' fill='none' stroke='white' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      border-color: var(--blue);
+    }
+    @media (hover: hover) {
+      .row:hover { background: #f8fafe }
+      .row:hover input { border-color: var(--blue) }
+    }
+    .row:has(input:checked) { background: var(--tint) }
+    .actions, .result-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+      padding: 1.1rem 0;
+    }
+    .actions {
+      position: sticky;
+      bottom: 0;
+      padding-bottom: max(1.1rem, env(safe-area-inset-bottom));
+      border-top: 1px solid var(--line);
+      margin-top: 1.25rem;
+      background: white;
+      box-shadow: 0 -12px 14px -10px rgb(28 43 66 / 8%);
+    }
+    .count {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      font-size: .9375rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .count strong { color: var(--ink); font-weight: 650 }
+    .count svg { width: 1.3rem; height: 1.3rem; flex: none; color: var(--blue) }
+    #error { color: #b42318; font-size: .9375rem; font-weight: 500 }
+    #results:focus, #error:focus, #title:focus { outline: none }
+    h2 { font-size: 1.65rem; line-height: 1.25; letter-spacing: -.025em }
+    .scores { margin: 1.5rem 0 }
+    .score { padding: 1.1rem 1.3rem }
+    .score + .score { border-top: 1px solid var(--line) }
+    .score-title { display: flex; justify-content: space-between; gap: .6rem; font-weight: 650 }
+    .score-title span:last-child { white-space: nowrap; font-variant-numeric: tabular-nums }
+    .track { height: .5rem; background: #e4e8ee; border-radius: 1rem; margin-top: .7rem }
+    .bar { background: #8998ad; height: 100%; border-radius: inherit }
+    .top { background: var(--tint) }
+    .top .score-title { color: #104fae }
+    .top .bar { background: var(--blue) }
+    .score p { font-size: 1rem; color: #4a5058; margin-top: .75rem }
+    details { border-bottom: 1px solid var(--line); margin-bottom: .6rem }
+    summary { font-weight: 600; padding: .6rem 0 1.1rem }
+    .review { margin: 0 0 1.25rem; padding: 0; list-style: none }
+    .review li { display: flex; align-items: baseline; gap: .85rem; margin-bottom: .85rem }
+    .review strong { color: var(--blue); flex: 0 0 1.5rem; font-size: .94rem }
+    .result-actions { justify-content: flex-start }
+    @media (max-width: 43rem) {
+      :root { --choice-width: 3.65rem }
+      main { width: calc(100% - 2rem); margin: 1.75rem auto 1rem }
+      header { position: relative; margin-bottom: 1.3rem; gap: 0 }
+      h1 { font-size: clamp(1.75rem, 6.8vw, 2.15rem); padding-right: 27% }
+      .lead { font-size: 1rem; margin-top: 1rem }
+      .signpost { width: 25%; max-height: 4.65rem; position: absolute; right: 0; top: 0 }
+      .head > span:first-child, .row > span:first-child { padding: .75rem .85rem }
+      .actions { margin-top: 1rem }
+      button { padding: .68rem 1rem }
+      .score { padding: 1rem }
+      .count { gap: .4rem; font-size: .875rem }
+      .count svg { width: 1.125rem; height: 1.125rem }
+      #error { font-size: .875rem }
+    }
+    @media (max-width: 23rem) {
+      button { padding: .7rem .75rem; font-size: .94rem }
+      .count svg { display: none }
+    }
+    @media (forced-colors: active) {
+      .choice input { appearance: auto }
+      button { border: 1px solid ButtonText }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1 id="title" tabindex="-1">Career Path Selection Quiz</h1>
+        <p class="lead" id="intro">Check every statement that’s true for you.</p>
+      </div>
+      <svg class="signpost" viewBox="0 0 184 130" aria-hidden="true" fill="none" stroke="#262829" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M25 111Q35 101 49 103Q58 92 69 102Q85 98 99 104Q115 93 131 103Q145 103 151 111Z" fill="#dceafe" stroke="none"/>
+        <path d="M14 112Q33 109 52 111M132 111Q153 109 171 112M36 117H52M25 118H29M128 118H142M150 117H154" stroke-width="1.7"/>
+        <path d="M58 124Q66 117 85 115C102 113 102 105 85 103L97 102Q139 110 112 116Q100 119 95 126" fill="#e1edff" stroke-width="1.8"/>
+        <path d="M90 105L88 11Q88 8 92 8H97Q100 8 100 11L98 105" fill="white"/>
+        <path d="M95 85V101M95 36V40M94 61V66" stroke-width="1.5"/>
+        <g transform="rotate(-5 94 28)">
+          <path d="M75 17H133L147 27L133 38H75Z" fill="#2674e8"/>
+          <path d="M85 25H119M85 30H108" stroke="white" stroke-width="2.5"/>
+          <path d="M126 31L131 27L126 23" stroke="white"/>
+        </g>
+        <g transform="rotate(5 94 52)">
+          <path d="M110 42H52L37 52L52 63H110Z" fill="white"/>
+          <path d="M98 49H64M98 55H73M55 49L51 52L55 55" stroke-width="2"/>
+        </g>
+        <g transform="rotate(-3 96 76)">
+          <path d="M80 68H126L139 77L126 86H80Z" fill="#b9d6ff"/>
+          <path d="M90 77H117"/>
+        </g>
+        <path d="M56 110L52 101M61 109Q60 99 66 93M65 109L71 103M131 109Q132 101 138 97M128 107L126 101M35 108L33 104M146 109L149 105"/>
+        <path d="M24 28Q29 28 31 33Q33 26 40 25M49 15Q53 16 54 19Q56 15 60 14M151 51Q157 50 159 56Q161 50 168 48" stroke-width="1.8"/>
+      </svg>
+    </header>
+    <noscript>Enable JavaScript to take the quiz and calculate your scores.</noscript>
+    <form id="quiz" autocomplete="off" hidden>
+      <div class="matrix" id="statements" role="group" aria-labelledby="intro">
+        <div class="head" aria-hidden="true"><span>Statement</span><span>True</span></div>
+      </div>
+      <div class="actions">
+        <div class="count" id="count">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="3" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5" stroke="#dfe4eb"/>
+            <circle id="progress" cx="12" cy="12" r="9.5" stroke="currentColor" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" transform="rotate(-90 12 12)"/>
+          </svg>
+          <output id="total" aria-live="polite"></output>
+        </div>
+        <p id="error" tabindex="-1" hidden>Select at least one statement.</p>
+        <button type="submit">See results</button>
+      </div>
+    </form>
+
+    <section id="results" aria-labelledby="match" tabindex="-1" hidden>
+      <h2 id="match"></h2>
+      <div id="scores" class="scores"></div>
+      <details>
+        <summary>Review selected statements</summary>
+        <ul class="review" id="review"></ul>
+      </details>
+      <div class="result-actions">
+        <button type="button" id="edit">Edit answers</button>
+        <button type="button" id="reset" class="secondary">Retake quiz</button>
+      </div>
+    </section>
+  </main>
+  <script id="rules">
+    const paths = {
+      IC: {
+        name: "Individual Contributor",
+        description: "You may enjoy solving difficult problems hands-on, taking technical ownership, and mentoring other engineers."
+      },
+      M: {
+        name: "Management",
+        description: "You may enjoy helping a team reach decisions, setting clear expectations, and improving how people work together."
+      },
+      A: {
+        name: "Architect",
+        description: "You may enjoy turning business needs into system designs, anticipating constraints, and guiding technical decisions across teams."
+      }
+    };
+
+    const statements = [
+      ["M",  "You have strong communication skills."],
+      ["M",  "You enjoy helping everyone on a team come to an agreement."],
+      ["IC", "You enjoy learning new concepts and patterns."],
+      ["A",  "You enjoy long-term strategy work, like defining blueprints and plans for major initiatives."],
+      ["IC", "You like to be an expert in particular technologies that you work with."],
+      ["M",  "You are not afraid to take ownership and responsibility for projects."],
+      ["A",  "You like to anticipate and talk about constraints and potential problems before implementing a solution."],
+      ["M",  "You are one of the first people to speak up if something can be improved."],
+      ["IC", "You gain satisfaction from solving difficult technical problems through hands-on work, rather than people management."],
+      ["IC", "You prefer having autonomy in your work and feel motivated when trusted to own technical decisions end to end."],
+      ["A",  "You like to stay technical, but you prefer to focus on the big picture."],
+      ["M",  "You are always looking for ways to improve the engineering process."],
+      ["IC", "You believe in mentoring others and helping them grow as engineers by providing them with technical support."],
+      ["A",  "You enjoy reviewing architectural designs to ensure correctness, scalability, and long-term maintainability."],
+      ["A",  "You prefer having a measurable impact on product quality, performance, and reliability by designing great systems."],
+      ["IC", "You like to be involved in the fine details of a project."],
+      ["M",  "You like to make sure everyone understands the stakeholders’ expectations and the deliverables."],
+      ["IC", "You feel strongly about keeping coding style guides and guidelines up to date and well defined across teams."],
+      ["M",  "You see yourself as a generalist, rather than a specialist."],
+      ["A",  "You see yourself influencing the technical direction across multiple teams and helping align systems with broader business goals."],
+      ["A",  "You enjoy translating ambiguous business requirements into clear, scalable technical architectures."]
+    ];
+
+    function score(selected) {
+      const totals = { IC: 0, M: 0, A: 0 };
+      for (const [code] of selected) totals[code]++;
+      const highest = Math.max(...Object.values(totals));
+      const winners = Object.keys(totals).filter(code => highest > 0 && totals[code] === highest);
+      return { totals, winners };
+    }
+  </script>
+  <script>
+    const byId = id => document.getElementById(id);
+    const quiz = byId("quiz");
+    const results = byId("results");
+    const intro = byId("intro");
+    const instructions = intro.textContent;
+
+    function element(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text) node.textContent = text;
+      return node;
+    }
+
+    // Keep the scoring key out of the checklist until the reader reviews the results.
+    const boxes = statements.map(([, text]) => {
+      const row = element("label", "row");
+      const choice = element("span", "choice");
+      const box = element("input");
+      box.type = "checkbox";
+      choice.append(box);
+      row.append(element("span", "", text), choice);
+      byId("statements").append(row);
+      return box;
+    });
+
+    function selectedStatements() {
+      return statements.filter((_, index) => boxes[index].checked);
+    }
+
+    function updateCount() {
+      const number = selectedStatements().length;
+      byId("count").hidden = false;
+      byId("error").hidden = true;
+      byId("total").replaceChildren(element("strong", "", String(number)), " of " + statements.length + " selected");
+      byId("progress").setAttribute("stroke-dashoffset", 1 - number / statements.length);
+    }
+
+    function scoreRow(code, points, top) {
+      const possible = statements.filter(([key]) => key === code).length;
+      const row = element("div", top ? "score top" : "score");
+      const title = element("div", "score-title");
+      title.append(
+        element("span", "", paths[code].name + " (" + code + ")"),
+        element("span", "", points + " / " + possible)
+      );
+      const track = element("div", "track");
+      const bar = element("div", "bar");
+      bar.style.width = (100 * points / possible) + "%";
+      track.append(bar);
+      row.append(title, track);
+      if (top) row.append(element("p", "", paths[code].description));
+      return row;
+    }
+
+    function showResults(selected) {
+      const { totals, winners } = score(selected);
+      const names = winners.map(code => paths[code].name);
+      if (winners.length === 1) {
+        byId("match").textContent = "Your strongest match is " + names[0] + ".";
+      } else if (winners.length === 2) {
+        byId("match").textContent = names.join(" and ") + " are tied for your strongest match.";
+      } else {
+        byId("match").textContent = "All three paths are tied.";
+      }
+      intro.textContent = "Each statement you checked adds one point to its career path.";
+      byId("scores").replaceChildren(...Object.keys(paths).map(code =>
+        scoreRow(code, totals[code], winners.includes(code))
+      ));
+      byId("review").replaceChildren(...selected.map(([code, text]) => {
+        const item = element("li");
+        item.append(element("strong", "", code), text);
+        return item;
+      }));
+      results.querySelector("details").open = false;
+      quiz.hidden = true;
+      results.hidden = false;
+      results.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+
+    function showQuiz() {
+      intro.textContent = instructions;
+      results.hidden = true;
+      quiz.hidden = false;
+      updateCount();
+      byId("title").focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+
+    quiz.addEventListener("change", updateCount);
+    quiz.addEventListener("submit", event => {
+      event.preventDefault();
+      const selected = selectedStatements();
+      if (!selected.length) {
+        byId("count").hidden = true;
+        byId("error").hidden = false;
+        byId("error").focus({ preventScroll: true });
+        return;
+      }
+      showResults(selected);
+    });
+    byId("edit").addEventListener("click", showQuiz);
+    byId("reset").addEventListener("click", () => {
+      quiz.reset();
+      showQuiz();
+    });
+    updateCount();
+    quiz.hidden = false;
+  </script>
+</body>
+</html>

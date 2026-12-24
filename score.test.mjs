@@ -3,7 +3,7 @@ import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 
-const html = readFileSync(new URL("./dist/index.html", import.meta.url), "utf8");
+const html = readFileSync(new URL("./docs/index.html", import.meta.url), "utf8");
 const rules = html.match(/<script id="rules">([\s\S]*?)<\/script>/)[1];
 const { statements, score } = runInNewContext(rules + "\n({ statements, score })");
 

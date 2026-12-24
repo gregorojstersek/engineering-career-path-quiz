@@ -1,6 +1,6 @@
 # Engineering Career Path Quiz
 
-[Take the quiz](https://engineering-career-path-quiz.navyshrew65536.chatgpt.site/)
+[Take the quiz on GitHub Pages](https://gregorojstersek.github.io/engineering-career-path-quiz/) · [Alternate link](https://engineering-career-path-quiz.navyshrew65536.chatgpt.site/)
 
 Which engineering work do you enjoy most? Check the statements that ring true for you, then compare your scores for three career paths.
 
@@ -16,7 +16,11 @@ Answers stay in your browser. The quiz does not send responses to a server.
 
 ## Run locally
 
-Open [dist/index.html](dist/index.html) in a browser with JavaScript enabled. The file contains all the HTML, CSS, JavaScript, and artwork, so it works offline without a build step. To host your own copy, serve the contents of `dist/` on a static web server.
+Open [docs/index.html](docs/index.html) in a browser with JavaScript enabled. The file contains all the HTML, CSS, JavaScript, and artwork, so it works offline without a build step.
+
+## Publish updates
+
+GitHub Pages publishes the `docs/` folder from `main`. To update the quiz, edit `docs/index.html`, run the scoring test, and push the changes to `main`.
 
 ## Test the scoring
 

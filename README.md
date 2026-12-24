@@ -1,6 +1,6 @@
 # Engineering Career Path Quiz
 
-[Take the quiz on GitHub Pages](https://gregorojstersek.github.io/engineering-career-path-quiz/) · [Alternate link](https://engineering-career-path-quiz.navyshrew65536.chatgpt.site/)
+[Take the quiz on GitHub Pages](https://gregorojstersek.github.io/engineering-career-path-quiz/)
 
 Which engineering work do you enjoy most? Check the statements that ring true for you, then compare your scores for three career paths.
 
